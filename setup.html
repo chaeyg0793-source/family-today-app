@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>우리집 오늘 · 설치 도우미</title>
+<style>
+body { margin: 0; background: #F2F4F9; color: #1B1F27; font-family: system-ui, -apple-system, 'Noto Sans KR', sans-serif; line-height: 1.6; }
+main { max-width: 880px; margin: 0 auto; padding: 32px 20px 60px; display: flex; flex-direction: column; gap: 18px; }
+h1 { margin: 0; font-size: 26px; }
+.card { background: #fff; border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+label { font-weight: 700; display: flex; flex-direction: column; gap: 8px; }
+input { font: inherit; font-size: 16px; padding: 12px 14px; border: 2px solid #D5DAE3; border-radius: 14px; }
+input:focus { outline: 3px solid #2456C9; outline-offset: 1px; }
+button { font: inherit; font-weight: 700; min-height: 48px; padding: 0 18px; border-radius: 14px; border: none; background: #2456C9; color: #fff; cursor: pointer; }
+button.ghost { background: #E3E7EF; color: #1B1F27; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.qr { width: 220px; height: 220px; background: #fff; padding: 10px; border-radius: 12px; align-self: center; }
+.link { word-break: break-all; font-size: 13px; color: #4A5058; background: #F2F4F9; padding: 10px; border-radius: 10px; }
+.err { color: #B42318; font-weight: 700; min-height: 1.6em; margin: 0; }
+.muted { color: #4A5058; font-size: 14px; margin: 0; }
+ol { margin: 0; padding-left: 22px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>우리집 오늘 · 설치 도우미</h1>
+  <p class="muted">이 페이지는 입력한 주소를 어디에도 보내지 않아요. 링크와 QR 코드는 이 브라우저 안에서만 만들어져요.</p>
+
+  <section class="card">
+    <label for="u">1. 웹앱 주소 붙여넣기
+      <input id="u" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+    </label>
+    <p class="muted">Apps Script 편집기 → 배포 → 배포 관리 → 웹앱 '웹 앱 URL'을 복사하세요. 끝이 <b>/exec</b> 로 끝나야 해요.</p>
+    <p id="err" class="err" role="alert"></p>
+    <button type="button" id="make">설치용 링크 만들기</button>
+  </section>
+
+  <div class="grid" id="out" hidden>
+    <section class="card">
+      <h2 style="margin:0;font-size:20px">부모 폰 · 우리집 오늘</h2>
+      <div class="qr" id="qrPhone" role="img" aria-label="부모 폰 설치용 QR 코드"></div>
+      <div class="link" id="lPhone"></div>
+      <button type="button" class="ghost" data-copy="lPhone">링크 복사</button>
+      <ol class="muted">
+        <li>폰 카메라로 QR을 찍거나, 링크를 카톡 '나와의 채팅'으로 보내서 <b>크롬</b>으로 여세요.</li>
+        <li>크롬 메뉴(⋮) → <b>홈 화면에 추가</b> → <b>설치</b>.</li>
+        <li>홈 화면의 '우리집' 아이콘으로 열고 한 번 로그인하세요.</li>
+      </ol>
+    </section>
+    <section class="card">
+      <h2 style="margin:0;font-size:20px">거실 태블릿 · 우리집 오늘 아이</h2>
+      <div class="qr" id="qrTablet" role="img" aria-label="태블릿 설치용 QR 코드"></div>
+      <div class="link" id="lTablet"></div>
+      <button type="button" class="ghost" data-copy="lTablet">링크 복사</button>
+      <ol class="muted">
+        <li>태블릿 카메라로 QR을 찍고, <b>Firefox</b>로 여세요.</li>
+        <li>Firefox 메뉴(⋮) → <b>설치</b> 또는 <b>홈 화면에 추가</b>.</li>
+        <li>홈 화면의 '우리집 아이' 아이콘으로 열고, 부모님이 '아이 태블릿'으로 한 번 로그인하세요.</li>
+      </ol>
+    </section>
+  </div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function () {
+  var base = location.href.replace(/setup\.html.*$/, '');
+  var $ = function (id) { return document.getElementById(id); };
+  function valid(u) { return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/.test(u); }
+  function qr(el, text) {
+    el.innerHTML = '';
+    if (window.QRCode) new QRCode(el, { text: text, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+    else el.textContent = 'QR을 만들 수 없어요. 링크를 복사해서 쓰세요.';
+  }
+  $('make').addEventListener('click', function () {
+    var u = $('u').value.trim().replace(/\/dev$/, '/exec');
+    if (!valid(u)) { $('err').textContent = '주소 형식이 맞지 않아요. https://script.google.com/macros/s/…/exec 형태인지 확인해 주세요.'; return; }
+    $('err').textContent = '';
+    var enc = encodeURIComponent(u);
+    var phone = base + '#u=' + enc, tablet = base + 'tablet.html#u=' + enc;
+    $('lPhone').textContent = phone; $('lTablet').textContent = tablet;
+    qr($('qrPhone'), phone); qr($('qrTablet'), tablet);
+    $('out').hidden = false;
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]');
+    if (!b) return;
+    var t = $(b.getAttribute('data-copy')).textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = '복사했어요'; setTimeout(function () { b.textContent = '링크 복사'; }, 1500); })
+      .catch(function () { prompt('아래 링크를 복사하세요', t); });
+  });
+})();
+</script>
+</body>
+</html>
