@@ -6,3 +6,11 @@ html, body { margin: 0; height: 100%; background: #F2F4F9; overflow: hidden; }
 #setup h1 { margin: 0; font-size: 24px; }
 #setup p { margin: 0; max-width: 420px; color: #4A5058; }
 [hidden] { display: none !important; }
+
+.ask{position:fixed;inset:0;background:rgba(20,24,32,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10;padding:16px}
+.ask-card{background:#fff;border-radius:24px;padding:22px 20px;width:100%;max-width:420px;display:flex;flex-direction:column;gap:12px;font-family:system-ui,sans-serif;color:#1F2328}
+.ask-card h2{margin:0;font-size:20px}
+.ask-card p{margin:0;line-height:1.55;color:#4A5058}
+.ask-card button{min-height:52px;border-radius:16px;border:none;font:inherit;font-size:17px;font-weight:700}
+.ask-go{background:#2456C9;color:#fff}
+.ask-no{background:#F1EFEA;color:#1F2328}
